@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Inventario completo de Modelo Automotriz — seminuevos verificados en Chile. Filtra por carrocería, marca, precio, año y kilometraje.">
+  <title>Inventario · Modelo Automotriz</title>
+
+  <!-- Tipografía: elegante y moderna para automotora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <script>document.documentElement.classList.add('js');</script>
+
+  <style>
+    /* ============================================================
+       OUTLET LOURDES — Inventario
+       Paleta: rojo · negro · blanco.
+       Principios Impeccable: sin gradientes, sin glassmorphism,
+       sin glows. Animaciones con transform/opacity, easing expo.
+       ============================================================ */
+    :root {
+      color-scheme: light;
+      /* Rojo — acento de marca */
+      --red:        oklch(54% 0.22 27);
+      --red-pale:   oklch(60% 0.20 27);
+      --red-rich:   oklch(49% 0.21 27);
+      --red-deep:   oklch(45% 0.18 27);
+      --red-faint:  oklch(54% 0.22 27 / 0.10);
+
+      /* Blanco — superficies (fondo) */
+      --black:        oklch(98% 0 0);   /* fondo de página */
+      --black-deep:   oklch(95% 0 0);   /* sidebar / secciones */
+      --black-raised: oklch(100% 0 0);  /* tarjetas */
+      --graphite:     oklch(96% 0 0);   /* inputs */
+      --graphite-2:   oklch(93% 0 0);
+
+      /* Negro — texto */
+      --ink:        oklch(18% 0 0);     /* títulos */
+      --white:      oklch(100% 0 0);    /* texto sobre rojo / overlays */
+      --text:       oklch(28% 0 0);     /* cuerpo */
+      --text-muted: oklch(45% 0 0);
+      --text-faint: oklch(55% 0 0);
+      --text-deep:  oklch(65% 0 0);
+
+      /* Reglas */
+      --rule:        oklch(20% 0 0 / 0.12);
+      --rule-strong: oklch(54% 0.22 27 / 0.45);
+
+      /* Tipos */
+      --font-display:  "Cabinet Grotesk", "Outfit", Arial, sans-serif;
+      --font-wordmark: "Cabinet Grotesk", "Outfit", Arial, sans-serif;
+      --font:          "Outfit", "Avenir Next", "Helvetica Neue", Arial, system-ui, sans-serif;
+      --mono:          "Spline Sans Mono", "Roboto Mono", Consolas, monospace;
+
+      /* Easing — exponencial, nunca bounce/elastic */
+      --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+      --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
+      --ease:           var(--ease-out-quart);
+
+      /* z semántica */
+      --z-sticky: 100;
+      --z-nav: 200;
+      --z-overlay: 300;
+      --z-modal: 400;
+      --z-toast: 500;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body {
+      font-family: var(--font); font-size: 1.1rem; line-height: 1.7;
+      color: var(--text); background: var(--black);
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, select, textarea { font-family: inherit; }
+
+    .wrap { width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 2.5rem); }
+
+    /* ---- Botones ---- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+      font-size: 1rem; font-weight: 700; letter-spacing: 0.01em;
+      min-height: 50px; padding: 0 1.8rem; border-radius: 2px;
+      border: 1px solid transparent;
+      transition: transform 0.3s var(--ease), background-color 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .btn .iconify { font-size: 1.2em; }
+    .btn-primary { background: var(--red); color: var(--white); }
+    .btn-primary:hover { background: var(--red-pale); transform: translateY(-2px); }
+    .btn-secondary { background: transparent; color: var(--red); border-color: var(--rule-strong); }
+    .btn-secondary:hover { border-color: var(--red); transform: translateY(-2px); }
+    .btn-block { width: 100%; }
+
+    /* ============================================================ NAV */
+    .nav {
+      position: fixed; inset: 0 0 auto 0; z-index: var(--z-nav);
+      height: 76px; display: flex; align-items: center;
+      background: color-mix(in oklab, var(--black) 88%, transparent);
+      border-bottom: 1px solid transparent;
+      transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease);
+    }
+    .nav.scrolled { background: var(--black); border-bottom-color: var(--rule); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; }
+
+    .brand { display: flex; align-items: center; gap: 0.7rem; }
+    .brand-mark {
+      width: 36px; height: 36px; flex: none; position: relative;
+      background: var(--red);
+    }
+    .brand-mark::after {
+      content: ""; position: absolute; inset: 0; background: var(--black);
+      clip-path: polygon(100% 0, 100% 34%, 34% 100%, 0 100%, 0 66%, 66% 0);
+    }
+    .brand-words { display: flex; flex-direction: column; line-height: 1; }
+    .brand-words b { font-family: var(--font-wordmark); font-weight: 600; font-size: 1.1rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink); }
+    .brand-words span { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--red-deep); margin-top: 4px; }
+
+    .nav-links { display: none; align-items: center; gap: 2rem; }
+    .nav-link { position: relative; font-size: 1rem; color: var(--text-muted); transition: color 0.3s var(--ease); }
+    .nav-link::after { content: ""; position: absolute; left: 0; bottom: -6px; width: 100%; height: 1px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
+    .nav-link:hover, .nav-link.active { color: var(--ink); }
+    .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+
+    .nav-actions { display: flex; align-items: center; gap: 0.6rem; }
+    .icon-btn {
+      position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      border-radius: 2px; color: var(--text-muted); border: 1px solid var(--rule);
+      transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+    .icon-btn:hover { color: var(--red); border-color: var(--rule-strong); }
+    .icon-btn .iconify { font-size: 1.3rem; }
+    .nav-cta { display: none; }
+
+    .nav-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid var(--rule); border-radius: 2px; color: var(--text-muted); }
+    .nav-toggle:hover { color: var(--red); border-color: var(--rule-strong); }
+    .nav-toggle .iconify { font-size: 1.4rem; }
+
+    /* Mobile nav overlay */
+    .mobile-nav {
+      position: fixed; inset: 0; z-index: var(--z-overlay);
+      background: var(--black-deep);
+      display: flex; flex-direction: column; justify-content: center; gap: 0.5rem;
+      padding: 2rem clamp(1.25rem, 6vw, 3rem);
+      opacity: 0; visibility: hidden; transform: translateY(-12px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), visibility 0.4s;
+    }
+    .mobile-nav.open { opacity: 1; visibility: visible; transform: none; }
+    .mobile-nav a { font-family: var(--font-display); font-weight: 500; font-size: 2.2rem; color: var(--ink); padding: 0.4rem 0; border-bottom: 1px solid var(--rule); }
+    .mobile-nav a:hover { color: var(--red); }
+    .mobile-close { position: absolute; top: 1.5rem; right: 1.5rem; width: 44px; height: 44px; }
+    .mobile-close .iconify { font-size: 1.8rem; }
+
+    /* ============================================================ HEADER */
+    .page-head {
+      padding: calc(76px + clamp(1.6rem, 4vw, 2.6rem)) 0 clamp(1.4rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--rule);
+    }
+    .page-head h1 {
+      font-family: var(--font-display); font-weight: 500;
+      font-size: clamp(2.6rem, 5vw, 4.2rem); line-height: 1.02; letter-spacing: -0.01em;
+      color: var(--ink); text-wrap: balance;
+    }
+    .page-head h1 em { font-style: normal; color: var(--red); }
+    .page-head p { margin-top: 1rem; color: var(--text-muted); max-width: 58ch; }
+    .head-meta { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); }
+    .head-meta span { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); }
+    .head-meta b { color: var(--ink); font-family: var(--font); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+
+    /* ============================================================ LAYOUT */
+    .inv-layout {
+      display: grid; grid-template-columns: 1fr; gap: 0;
+      padding: clamp(1.5rem, 3vw, 2.2rem) 0 8rem;
+    }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      position: relative;
+      background: var(--black-deep);
+      border: 1px solid var(--rule);
+      overflow: visible;
+    }
+    .sidebar-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 1.5rem; border-bottom: 1px solid var(--rule);
+    }
+    .sidebar-head h2 { font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+    .sidebar-head .iconify { font-size: 1.4rem; color: var(--red); }
+    .clear-btn {
+      font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-faint); padding: 0.4rem 0.7rem; border: 1px solid var(--rule); border-radius: 2px;
+      transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+    .clear-btn:hover { color: var(--red); border-color: var(--rule-strong); }
+
+    .filter-group { padding: 1.4rem 1.5rem; border-bottom: 1px solid var(--rule); }
+    .filter-group:last-child { border-bottom: none; }
+    .filter-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 0.9rem; cursor: pointer; user-select: none;
+    }
+    .filter-label .iconify { font-size: 1.1rem; transition: transform 0.3s var(--ease); }
+    .filter-group.collapsed .filter-label .iconify { transform: rotate(-90deg); }
+    .filter-body { overflow: visible; transition: opacity 0.3s var(--ease); }
+    .filter-group.collapsed .filter-body { opacity: 0; pointer-events: none; max-height: 0; overflow: hidden; }
+
+    /* Checkbox custom */
+    .check { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; cursor: pointer; }
+    .check input { position: absolute; opacity: 0; pointer-events: none; }
+    .check .box {
+      width: 18px; height: 18px; flex: none; border: 1px solid var(--rule-strong); border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .check .box .iconify { font-size: 0.85rem; color: var(--white); opacity: 0; transform: scale(0.5); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
+    .check input:checked + .box { background: var(--red); border-color: var(--red); }
+    .check input:checked + .box .iconify { opacity: 1; transform: scale(1); }
+    .check span { font-size: 0.9rem; color: var(--text); transition: color 0.2s var(--ease); }
+    .check:hover span { color: var(--ink); }
+    .check .count { margin-left: auto; font-family: var(--mono); font-size: 0.6rem; color: var(--text-deep); }
+
+    /* Range slider */
+    .range-wrap { position: relative; padding: 0.5rem 0 1rem; }
+    .range-values { display: flex; justify-content: space-between; margin-bottom: 1.2rem; }
+    .range-values b { font-size: 0.82rem; color: var(--ink); font-weight: 500; }
+    .range-values span { font-family: var(--mono); font-size: 0.58rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.1em; }
+    .range-track { position: relative; height: 4px; background: var(--graphite); border-radius: 2px; margin: 10px 0; overflow: visible; }
+    .range-fill { position: absolute; height: 100%; background: var(--red); border-radius: 2px; top: 0; }
+    .range-wrap input[type="range"] {
+      position: absolute; top: 50%; left: 0; transform: translateY(-50%); width: 100%; height: 20px; appearance: none; background: transparent; pointer-events: none; margin: 0; cursor: pointer;
+    }
+    .range-wrap input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 20px; height: 20px; border-radius: 50%; background: oklch(100% 0 0); border: 2.5px solid var(--red);
+      pointer-events: auto; cursor: pointer; transition: transform 0.2s var(--ease); box-shadow: 0 1px 4px oklch(0% 0 0 / 0.15);
+    }
+    .range-wrap input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    .range-wrap input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.1); }
+    .range-wrap input[type="range"]::-moz-range-thumb {
+      width: 18px; height: 18px; border-radius: 50%; background: oklch(100% 0 0); border: 2.5px solid var(--red);
+      pointer-events: auto; cursor: pointer; box-shadow: 0 1px 4px oklch(0% 0 0 / 0.15);
+    }
+
+    /* ---- Mobile sidebar drawer ---- */
+    .sidebar-overlay {
+      position: fixed; inset: 0; z-index: var(--z-overlay); background: oklch(2% 0.003 95 / 0.7);
+      opacity: 0; visibility: hidden; transition: opacity 0.35s var(--ease), visibility 0.35s;
+    }
+    .sidebar-overlay.open { opacity: 1; visibility: visible; }
+    .sidebar-drawer {
+      position: fixed; top: 0; left: 0; height: 100%; z-index: var(--z-modal);
+      width: min(360px, 88vw); background: var(--black-deep); border-right: 1px solid var(--rule-strong);
+      transform: translateX(-100%); transition: transform 0.4s var(--ease-out-expo);
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .sidebar-drawer.open { transform: none; }
+    .sidebar-drawer .sidebar-head { position: sticky; top: 0; z-index: 2; background: var(--black-deep); }
+    .sidebar-close { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--rule); }
+    .sidebar-close .iconify { font-size: 1.3rem; }
+
+    /* ============================================================ CONTENT */
+    .inv-content { display: flex; flex-direction: column; min-width: 0; }
+    .inv-toolbar {
+      display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+      padding: 0 0 1.6rem;
+    }
+    .result-count { font-size: 0.9rem; color: var(--text-muted); }
+    .result-count b { color: var(--ink); }
+    .toolbar-right { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; }
+    .search-box { position: relative; }
+    .search-box .iconify { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); font-size: 1.15rem; color: var(--text-faint); pointer-events: none; }
+    .search-box input {
+      width: min(260px, 50vw); height: 46px; padding: 0 1rem 0 2.5rem; border-radius: 2px;
+      background: var(--graphite); border: 1px solid var(--rule); color: var(--ink); font-size: 0.9rem;
+      transition: border-color 0.3s var(--ease);
+    }
+    .search-box input::placeholder { color: var(--text-faint); }
+    .search-box input:focus { outline: none; border-color: var(--red); }
+    .sort-select {
+      height: 46px; padding: 0 2.4rem 0 1rem; border-radius: 2px; background: var(--graphite);
+      border: 1px solid var(--rule); color: var(--text); font-size: 0.88rem; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23999'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.7rem center; background-size: 18px;
+      transition: border-color 0.3s var(--ease);
+    }
+    .sort-select:focus { outline: none; border-color: var(--red); }
+
+    .mobile-filter-btn {
+      display: none; align-items: center; gap: 0.5rem; height: 46px; padding: 0 1.2rem;
+      border: 1px solid var(--rule-strong); border-radius: 2px; color: var(--ink); font-size: 0.88rem; font-weight: 500;
+      transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+    }
+    .mobile-filter-btn:hover { border-color: var(--red); color: var(--red); }
+    .mobile-filter-btn .iconify { font-size: 1.2rem; }
+
+    /* ---- Grid ---- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; min-height: 300px; }
+
+    /* ---- Card ---- */
+    .card {
+      background: var(--black-raised); border: 1px solid var(--rule);
+      display: flex; flex-direction: column;
+      transition: border-color 0.4s var(--ease), transform 0.4s var(--ease);
+      animation: cardIn 0.5s var(--ease-out-expo) both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    .card:hover { border-color: var(--rule-strong); transform: translateY(-4px); }
+    .card-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+    .card:hover .card-media img { transform: scale(1.04); }
+    .card-tag {
+      position: absolute; top: 0.7rem; left: 0.7rem; font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 0.3rem 0.55rem; color: var(--white); background: var(--red);
+    }
+    .card-tag.ultimo { background: var(--ink); color: var(--white); }
+    .card-tag.destacado { background: var(--red-rich); }
+    .card-gallery-badge {
+      position: absolute; bottom: 0.7rem; right: 0.7rem; display: flex; align-items: center; gap: 0.3rem;
+      font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.08em; color: var(--white);
+      background: oklch(2% 0.003 95 / 0.72); padding: 0.25rem 0.5rem; backdrop-filter: blur(4px);
+    }
+    .card-gallery-badge .iconify { font-size: 0.9rem; }
+    .card-body { padding: 1.2rem; display: flex; flex-direction: column; flex: 1; }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.45rem; }
+    .card-cat { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); }
+    .state { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.18rem 0.4rem; }
+    .state.disp { color: var(--red-deep); border: 1px solid oklch(54% 0.22 27 / 0.35); }
+    .state.res { color: var(--text-faint); border: 1px solid var(--rule); }
+    .card h3 { font-size: 1.2rem; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .card-sub { font-size: 0.9rem; color: var(--text-faint); margin-top: 0.2rem; }
+    .card-specs { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.9rem 0 1.1rem; }
+    .card-specs span { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; color: var(--text-muted); }
+    .card-specs .iconify { font-size: 0.95rem; color: var(--red-deep); }
+    .card-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--rule); display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
+    .price { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; color: var(--red); line-height: 1; }
+    .price .cur { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em; color: var(--text-faint); display: block; margin-bottom: 0.2rem; }
+    .card-detail-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 700; color: var(--ink);
+      padding: 0.5rem 0.9rem; border: 1px solid var(--rule-strong); border-radius: 2px;
+      transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
+    }
+    .card-detail-btn:hover { background: var(--red); border-color: var(--red); color: var(--white); }
+    .card-detail-btn .iconify { font-size: 1rem; }
+
+    .empty { grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; }
+    .empty .iconify { font-size: 3rem; color: var(--text-deep); }
+    .empty b { display: block; color: var(--ink); font-size: 1.15rem; margin-top: 0.7rem; }
+    .empty p { color: var(--text-faint); margin-top: 0.3rem; font-size: 0.9rem; }
+
+    /* ============================================================ MODAL GALERÍA */
+    .modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.35s var(--ease), visibility 0.35s; }
+    .modal.open { opacity: 1; visibility: visible; }
+    .modal-scrim { position: absolute; inset: 0; background: oklch(2% 0.003 95 / 0.82); }
+    .modal-box {
+      position: relative; width: min(960px, 100%); max-height: 92vh; overflow-y: auto;
+      background: var(--black-raised); border: 1px solid var(--rule-strong);
+      transform: translateY(20px) scale(0.98); transition: transform 0.4s var(--ease-out-expo);
+    }
+    .modal.open .modal-box { transform: none; }
+    .modal-close {
+      position: absolute; top: 0.8rem; right: 0.8rem; z-index: 5; width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--black-deep); border: 1px solid var(--rule);
+      transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+    }
+    .modal-close:hover { border-color: var(--red); color: var(--red); }
+    .modal-close .iconify { font-size: 1.3rem; }
+
+    /* Galería */
+    .gallery { position: relative; }
+    .gallery-main { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--black-deep); }
+    .gallery-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s var(--ease); }
+    .gallery-main img.show { opacity: 1; }
+    .gallery-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      background: oklch(2% 0.003 95 / 0.7); border: 1px solid var(--rule);
+      transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+    .gallery-nav:hover { background: var(--red); border-color: var(--red); }
+    .gallery-nav .iconify { font-size: 1.3rem; }
+    .gallery-prev { left: 0.8rem; }
+    .gallery-next { right: 0.8rem; }
+    .gallery-counter {
+      position: absolute; bottom: 0.8rem; left: 50%; transform: translateX(-50%);
+      font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; color: var(--white);
+      background: oklch(2% 0.003 95 / 0.72); padding: 0.25rem 0.6rem;
+    }
+    .gallery-thumbs { display: flex; gap: 0.4rem; padding: 0.6rem; overflow-x: auto; background: var(--black-deep); }
+    .gallery-thumb {
+      width: 72px; height: 50px; flex: none; overflow: hidden; border: 1px solid var(--rule);
+      opacity: 0.5; transition: opacity 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-thumb:hover { opacity: 0.85; }
+    .gallery-thumb.active { opacity: 1; border-color: var(--red); }
+
+    /* Modal content */
+    .modal-content { padding: clamp(1.4rem, 3vw, 2.2rem); }
+    .modal-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+    .modal-top h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--ink); line-height: 1.05; }
+    .modal-top .sub { color: var(--text-faint); font-size: 0.88rem; margin-top: 0.25rem; }
+    .modal-price { text-align: right; }
+    .modal-price .amount { font-family: var(--font-display); font-weight: 600; font-size: 2rem; color: var(--red); line-height: 1; }
+    .modal-price .cur { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; color: var(--text-faint); text-transform: uppercase; }
+    .modal-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.8rem 0 0; }
+    .modal-tags .tag { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.25rem 0.55rem; border: 1px solid var(--rule); color: var(--text-muted); }
+    .modal-tags .tag.state-d { color: var(--red-deep); border-color: oklch(54% 0.22 27 / 0.35); }
+
+    .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 1.5rem 0; }
+    .spec { background: var(--black-raised); padding: 0.85rem 1rem; }
+    .spec .k { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); }
+    .spec .v { color: var(--ink); font-size: 0.92rem; margin-top: 0.2rem; }
+    .spec .v .iconify { font-size: 0.95rem; color: var(--red-deep); margin-right: 0.3rem; }
+
+    .modal-section { margin-top: 1.6rem; }
+    .modal-section h3 { font-size: 1rem; font-weight: 600; color: var(--ink); margin-bottom: 0.8rem; }
+    .feature-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
+    .feature-list li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; color: var(--text-muted); }
+    .feature-list .iconify { font-size: 1.1rem; color: var(--red); flex: none; }
+
+    .modal-note {
+      display: flex; gap: 0.7rem; align-items: flex-start; padding: 1rem 1.2rem;
+      border: 1px solid oklch(58% 0.22 27 / 0.30); color: var(--text); font-size: 0.85rem; margin-top: 1.5rem;
+    }
+    .modal-note .iconify { font-size: 1.2rem; flex: none; color: var(--red); }
+
+    .modal-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--rule);
+    }
+    .modal-foot .contact-info { font-size: 0.82rem; color: var(--text-faint); }
+    .modal-foot .contact-info b { color: var(--ink); }
+
+    /* ---- Toasts ---- */
+    .toasts { position: fixed; bottom: 5.5rem; right: 1.5rem; z-index: var(--z-toast); display: grid; gap: 0.6rem; }
+    .toast {
+      display: flex; align-items: center; gap: 0.6rem; background: var(--graphite-2);
+      border: 1px solid var(--rule-strong); color: var(--ink); padding: 0.85rem 1rem; font-size: 0.88rem; max-width: 320px;
+      transform: translateY(12px); opacity: 0; transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
+    }
+    .toast.in { transform: none; opacity: 1; }
+    .toast .iconify { font-size: 1.2rem; flex: none; color: var(--red); }
+
+    /* ---- FAB ---- */
+    .fab {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: var(--z-sticky);
+      display: flex; align-items: center; gap: 0.55rem;
+      height: 52px; padding: 0 1.3rem 0 1rem; border-radius: 999px;
+      background: var(--red); color: var(--white); transition: transform 0.3s var(--ease), background-color 0.3s var(--ease);
+      font-size: 0.88rem; font-weight: 700; white-space: nowrap;
+    }
+    .fab:hover { transform: translateY(-3px); background: var(--red-pale); }
+    .fab .iconify { font-size: 1.5rem; flex: none; }
+
+    /* ---- Feedback de pulsación (Emil: los botones deben “escuchar” el toque) ---- */
+    .btn:active, .chip:active, .card-detail-btn:active, .clear-btn:active,
+    .mobile-filter-btn:active, .nav-toggle:active, .modal-close:active,
+    .sidebar-close:active, .gallery-thumb:active { transform: scale(0.96); }
+    .fab:active { transform: scale(0.94); }
+    .gallery-nav:active { transform: translateY(-50%) scale(0.92); }
+    .card:active { transform: translateY(-2px) scale(0.995); }
+    /* Solo aplica hover en dispositivos con puntero fino */
+    @media (hover: none) {
+      .card:hover { transform: none; }
+      .card:hover .card-media img { transform: none; }
+    }
+
+    /* ============================================================ RESPONSIVE */
+    @media (min-width: 980px) {
+      .inv-layout { grid-template-columns: 280px 1fr; gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
+      .sidebar { position: sticky; top: calc(76px + 1.5rem); }
+      .nav-links { display: flex; }
+      .nav-cta { display: inline-flex; }
+      .nav-toggle { display: none; }
+    }
+    @media (max-width: 979px) {
+      .sidebar { display: none; }
+      .mobile-filter-btn { display: inline-flex; }
+      .nav-toggle { display: flex; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .card { animation: none; opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====================== NAV ====================== -->
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a href="index.html" class="brand" aria-label="Modelo Automotriz, inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-words"><b>Modelo</b><span>Automotriz</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="index.html#inicio" class="nav-link">Inicio</a>
+        <a href="index.html#nosotros" class="nav-link">Nosotros</a>
+        <a href="inventario.html" class="nav-link active">Inventario</a>
+        <a href="index.html#financiamiento" class="nav-link">Financiamiento</a>
+        <a href="index.html#contacto" class="nav-link">Contacto</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="inventario.html" class="btn btn-primary nav-cta" style="min-height:44px;padding:0 1.3rem;font-size:0.9rem;">Ver inventario</a>
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Abrir menú">
+          <span class="iconify" data-icon="ph:list"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-close icon-btn" id="navClose" aria-label="Cerrar menú" style="border:none;">
+      <span class="iconify" data-icon="ph:x"></span>
+    </button>
+    <a href="index.html#inicio">Inicio</a>
+    <a href="index.html#nosotros">Nosotros</a>
+    <a href="inventario.html">Inventario</a>
+    <a href="index.html#financiamiento">Financiamiento</a>
+    <a href="index.html#contacto">Contacto</a>
+  </div>
+
+  <!-- ====================== PAGE HEAD ====================== -->
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Inventario <em>completo</em></h1>
+      <p>Cada unidad pasa por revisión mecánica, estructural y documental antes de publicarse. Filtra por lo que necesitas y abre la ficha para ver la galería completa.</p>
+      <div class="head-meta">
+        <span>Unidades disponibles: <b id="metaCount">0</b></span>
+        <span>Actualizado: <b>hoy</b></span>
+        <span>Precios en: <b>CLP</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== INVENTARIO ====================== -->
+  <section>
+    <div class="wrap">
+      <div class="inv-layout">
+
+        <!-- Sidebar fija (desktop) -->
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-head">
+            <h2><span class="iconify" data-icon="ph:funnel" style="vertical-align:-3px;"></span> Filtros</h2>
+            <button class="clear-btn" id="clearBtn">Limpiar</button>
+          </div>
+          <div id="filterContent"></div>
+        </aside>
+
+        <!-- Overlay + drawer (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar-drawer" id="sidebarDrawer">
+          <div class="sidebar-head">
+            <h2>Filtros</h2>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Cerrar"><span class="iconify" data-icon="ph:x"></span></button>
+          </div>
+          <div id="filterContentMobile"></div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <div class="inv-content">
+          <div class="inv-toolbar">
+            <span class="result-count" id="resultCount">Cargando…</span>
+            <div class="toolbar-right">
+          <button class="mobile-filter-btn" id="mobileFilterBtn"><span class="iconify" data-icon="ph:funnel"></span> Filtros</button>
+              <div class="search-box">
+                <span class="iconify" data-icon="ph:magnifying-glass"></span>
+                <input type="search" id="search" placeholder="Buscar marca, modelo…" aria-label="Buscar">
+              </div>
+              <select class="sort-select" id="sort" aria-label="Ordenar">
+                <option value="relevance">Destacados</option>
+                <option value="price-asc">Precio: menor a mayor</option>
+                <option value="price-desc">Precio: mayor a menor</option>
+                <option value="year-desc">Año: más nuevo</option>
+                <option value="km-asc">Kilometraje: menor</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid" id="grid"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== MODAL ====================== -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Detalle del vehículo">
+    <div class="modal-scrim" data-close></div>
+    <div class="modal-box">
+      <button class="modal-close" data-close aria-label="Cerrar"><span class="iconify" data-icon="ph:x"></span></button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ====================== FAB + TOASTS ====================== -->
+  <a class="fab" href="index.html#contacto" aria-label="Contáctanos"><span class="iconify" data-icon="ph:whatsapp-logo"></span><span>¿Deseas más información? Contáctanos</span></a>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var CONFIG = { whatsapp: '' };
+
+    // Red de seguridad: si una imagen falla (404), la sustituye por una foto
+    // real en lugar de dejar un recuadro blanco roto.
+    document.addEventListener('error', function (e) {
+      var el = e.target;
+      if (el && el.tagName === 'IMG' && !el.dataset.fb) {
+        el.dataset.fb = '1';
+        var seed = encodeURIComponent((el.alt || 'auto').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'auto');
+        el.src = 'https://picsum.photos/seed/' + seed + '/1200/750';
+      }
+    }, true);
+
+    var clp = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
+    var num = new Intl.NumberFormat('es-CL');
+    function money(n) { return clp.format(Math.round(n)); }
+
+    // ===== Vehículos con galería de fotos =====
+    var VEHICLES = [
+      { id:'sentra', marca:'Nissan', modelo:'Sentra Advance', cat:'sedan', anio:2023, precio:13990000, km:38000,
+        combustible:'Bencina', transmision:'CVT', motor:'2.0L 4 cil.', potencia:'140 HP', traccion:'Delantera', rendimiento:'15,2 km/L', color:'Blanco perla', puertas:4, asientos:5,
+        estado:'disponible', tag:'seminuevo',
+        features:['Frenos ABS','6 Airbags','Control crucero','Pantalla 8"','Cámara retroceso','Apple CarPlay / Android Auto','Sensores de estacionamiento','Llantas de aleación 17"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1609521263047-f8f205293f24?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1581283490430-15a8d1a8a9e1?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1542362563-b07e54358353?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1503376780353-7e66627df723?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'crv', marca:'Honda', modelo:'CR-V EXL AWD', cat:'suv', anio:2023, precio:28500000, km:25000,
+        combustible:'Bencina', transmision:'Automática', motor:'1.5L Turbo', potencia:'190 HP', traccion:'AWD', rendimiento:'14,3 km/L', color:'Gris acero', puertas:5, asientos:5,
+        estado:'disponible', tag:'destacado',
+        features:['Tracción AWD','Frenos ABS','7 Airbags','Control crucero adaptativo','Pantalla 9"','Cámara 360°','Asientos de cuero','Techo panorámico','Llantas 19"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'mustang', marca:'Ford', modelo:'Mustang GT 5.0', cat:'deportivo', anio:2022, precio:42900000, km:18500,
+        combustible:'Bencina', transmision:'Manual 6 vel.', motor:'5.0L V8', potencia:'480 HP', traccion:'Trasera', rendimiento:'7,8 km/L', color:'Rojo race', puertas:2, asientos:4,
+        estado:'reservado', tag:'ultimo',
+        features:['V8 5.0L','Modo deportivo','Escape deportivo','Asientos deportivos de cuero','Pantalla 12"','Brembo','Línea de modo de pista','Llantas 20"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1584345604476-8ec5f82d661f?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1552152374-942445d5761b?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1494972683416-8a12c3c2c0e0?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1503376780353-7e66627df723?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'rav4', marca:'Toyota', modelo:'RAV4 XLE AWD', cat:'suv', anio:2023, precio:29990000, km:32000,
+        combustible:'Bencina', transmision:'Automática 8 vel.', motor:'2.5L 4 cil.', potencia:'203 HP', traccion:'AWD', rendimiento:'14,5 km/L', color:'Blanco nube', puertas:5, asientos:5,
+        estado:'disponible', tag:'seminuevo',
+        features:['Tracción AWD','Toyota Safety Sense','Frenos ABS','8 Airbags','Control crucero adaptativo','Pantalla 8"','Cámara retroceso','Llantas 18"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1581283490430-15a8d1a8a9e1?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'silverado', marca:'Chevrolet', modelo:'Silverado LTZ 4x4', cat:'pickup', anio:2023, precio:38500000, km:28000,
+        combustible:'Diésel', transmision:'Automática 10 vel.', motor:'5.3L V8', potencia:'355 HP', traccion:'4x4', rendimiento:'9,5 km/L', color:'Negro ónix', puertas:4, asientos:5,
+        estado:'disponible', tag:'destacado',
+        features:['Tracción 4x4','Modo remolque','Cámara 360°','Asientos de cuero','Pantalla 13.4"','Sensores traseros','Diferencial electrónico','Llantas 20"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'cx5', marca:'Mazda', modelo:'CX-5 Grand Touring', cat:'suv', anio:2023, precio:26900000, km:22000,
+        combustible:'Bencina', transmision:'Automática 6 vel.', motor:'2.5L Turbo', potencia:'256 HP', traccion:'AWD', rendimiento:'12,8 km/L', color:'Rojo soul', puertas:5, asientos:5,
+        estado:'disponible', tag:'seminuevo',
+        features:['Tracción AWD','Mazda Connect','Frenos ABS','6 Airbags','Asientos de cuero','Techo panorámico','Pantalla 10.25"','Llantas 19"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1542362563-b07e54358353?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1494972683416-8a12c3c2c0e0?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'corolla', marca:'Toyota', modelo:'Corolla XEI', cat:'sedan', anio:2022, precio:15990000, km:42000,
+        combustible:'Bencina', transmision:'CVT', motor:'2.0L 4 cil.', potencia:'169 HP', traccion:'Delantera', rendimiento:'16,1 km/L', color:'Azul índigo', puertas:4, asientos:5,
+        estado:'disponible', tag:'seminuevo',
+        features:['Toyota Safety Sense','Frenos ABS','7 Airbags','Control crucero adaptativo','Pantalla 9"','Apple CarPlay','Cámara retroceso','Llantas 17"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1581283490430-15a8d1a8a9e1?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1542362563-b07e54358353?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1503376780353-7e66627df723?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'hilux', marca:'Toyota', modelo:'Hilux SRV 4x4', cat:'pickup', anio:2023, precio:35990000, km:30000,
+        combustible:'Diésel', transmision:'Automática 6 vel.', motor:'2.8L Turbo', potencia:'204 HP', traccion:'4x4', rendimiento:'11,2 km/L', color:'Blanco', puertas:4, asientos:5,
+        estado:'disponible', tag:'destacado',
+        features:['Tracción 4x4','Bloqueo diferencial','Control de descenso','Frenos ABS','7 Airbags','Asientos de cuero','Pantalla 8"','Barros delanteros'],
+        gallery:[
+          'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'civic', marca:'Honda', modelo:'Civic Sport', cat:'sedan', anio:2023, precio:18990000, km:19000,
+        combustible:'Bencina', transmision:'CVT', motor:'2.0L 4 cil.', potencia:'158 HP', traccion:'Delantera', rendimiento:'15,7 km/L', color:'Gris lunar', puertas:4, asientos:5,
+        estado:'disponible', tag:'seminuevo',
+        features:['Honda Sensing','Frenos ABS','6 Airbags','Modo deportivo','Pantalla 7"','Apple CarPlay / Android Auto','Llantas 18"','Alerón deportivo'],
+        gallery:[
+          'https://images.unsplash.com/photo-1542362563-b07e54358353?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1581283490430-15a8d1a8a9e1?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1542362563-b07e54358353?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1503376780353-7e66627df723?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'sportage', marca:'Kia', modelo:'Sportage GT-Line', cat:'suv', anio:2023, precio:24990000, km:21000,
+        combustible:'Bencina', transmision:'Automática 8 vel.', motor:'1.6L Turbo', potencia:'177 HP', traccion:'AWD', rendimiento:'13,2 km/L', color:'Negro aurora', puertas:5, asientos:5,
+        estado:'disponible', tag:'destacado',
+        features:['Tracción AWD','Frenos ABS','7 Airbags','Asistentes de carril','Pantalla curva 12.3"','Asientos de cuero ventilados','Techo panorámico','Llantas 19"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'tucson', marca:'Hyundai', modelo:'Tucson Limited', cat:'suv', anio:2022, precio:22990000, km:35000,
+        combustible:'Bencina', transmision:'Automática 8 vel.', motor:'2.5L 4 cil.', potencia:'187 HP', traccion:'AWD', rendimiento:'13,0 km/L', color:'Verforest', puertas:5, asientos:5,
+        estado:'disponible', tag:'seminuevo',
+        features:['Tracción AWD','Hyundai SmartSense','Frenos ABS','6 Airbags','Asistentes de carril','Pantalla 10.25"','Asientos de cuero','Llantas 19"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1581283490430-15a8d1a8a9e1?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=1200&q=80'
+        ] },
+      { id:'jetta', marca:'Volkswagen', modelo:'Jetta GLI', cat:'deportivo', anio:2023, precio:31990000, km:15000,
+        combustible:'Bencina', transmision:'DSG 7 vel.', motor:'2.0L Turbo', potencia:'228 HP', traccion:'Delantera', rendimiento:'13,5 km/L', color:'Rojo tornado', puertas:4, asientos:5,
+        estado:'disponible', tag:'ultimo',
+        features:['Motor 2.0L TSI','DSG 7 vel.','Modo deportivo','Diferencial electrónico','Frenos ventilados','Asientos deportivos de cuero','Pantalla 10"','Llantas 18"'],
+        gallery:[
+          'https://images.unsplash.com/photo-1503376780353-7e66627df723?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1606160930001-335cd6c6f723?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1542362563-b07e54358353?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1503376780353-7e66627df723?auto=format&fit=crop&w=1200&q=80'
+        ] }
+    ];
+
+    var CAT_LABEL = { sedan:'Sedán', suv:'SUV', pickup:'Pickup', deportivo:'Deportivo' };
+    var CAT_ICON = { sedan:'ph:car-profile', suv:'ph:car-suv', pickup:'ph:truck', deportivo:'ph:car-sport' };
+    var COMB_ICON = { 'Bencina':'ph:gas-pump', 'Diésel':'ph:gas-pump' };
+    var order = VEHICLES.reduce(function (m, v, i) { m[v.id] = i; return m; }, {});
+
+    // Galería: 4 encuadres de la imagen principal del mismo auto.
+    // Evita IDs de fotos inventados que rompían la galería.
+    VEHICLES.forEach(function (v) {
+      var base = (v.gallery && v.gallery[0]) ? v.gallery[0] : v.img;
+      v.gallery = ['', '&crop=entropy', '&crop=edges', '&crop=faces'].map(function (mod) { return base + mod; });
+    });
+
+    // ===== Estado =====
+    var state = { cats:[], marcas:[], combustibles:[], transmisiones:[], priceMin:0, priceMax:Infinity, kmMax:Infinity, yearMin:0, q:'', sort:'relevance' };
+
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+    // ===== Toast =====
+    function toast(msg) {
+      var c = $('#toasts');
+      var t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = '<span class="iconify" data-icon="ph:info"></span><span>' + msg + '</span>';
+      c.appendChild(t);
+      requestAnimationFrame(function () { t.classList.add('in'); });
+      setTimeout(function () { t.classList.remove('in'); setTimeout(function () { t.remove(); }, 300); }, 3200);
+    }
+
+    // ===== Derivar opciones de filtro desde los datos =====
+    var marcas = Array.from(new Set(VEHICLES.map(function (v) { return v.marca; }))).sort();
+    var cats = Array.from(new Set(VEHICLES.map(function (v) { return v.cat; })));
+    var combustibles = Array.from(new Set(VEHICLES.map(function (v) { return v.combustible; }))).sort();
+    var transmisiones = Array.from(new Set(VEHICLES.map(function (v) {
+      return v.transmision.indexOf('Autom') !== -1 ? 'Automática' : (v.transmision.indexOf('CVT') !== -1 ? 'CVT' : 'Manual');
+    }))).sort();
+    var prices = VEHICLES.map(function (v) { return v.precio; });
+    var priceFloor = Math.min.apply(null, prices);
+    var priceCeil = Math.max.apply(null, prices);
+    var years = VEHICLES.map(function (v) { return v.anio; });
+    var yearFloor = Math.min.apply(null, years);
+    var yearCeil = Math.max.apply(null, years);
+
+    // ===== Construir HTML de filtros =====
+    function filterHTML() {
+      function catCount(c) { return VEHICLES.filter(function (v) { return v.cat === c; }).length; }
+      function marcaCount(m) { return VEHICLES.filter(function (v) { return v.marca === m; }).length; }
+      function combCount(c) { return VEHICLES.filter(function (v) { return v.combustible === c; }).length; }
+      function transCount(t) {
+        return VEHICLES.filter(function (v) {
+          var vt = v.transmision.indexOf('Autom') !== -1 ? 'Automática' : (v.transmision.indexOf('CVT') !== -1 ? 'CVT' : 'Manual');
+          return vt === t;
+        }).length;
+      }
+
+      var catChecks = cats.map(function (c) {
+        return '<label class="check"><input type="checkbox" data-cat="' + c + '"><span class="box"><span class="iconify" data-icon="ph:check"></span></span><span>' + CAT_LABEL[c] + '</span><span class="count">' + catCount(c) + '</span></label>';
+      }).join('');
+
+      var marcaChecks = marcas.map(function (m) {
+        return '<label class="check"><input type="checkbox" data-marca="' + m + '"><span class="box"><span class="iconify" data-icon="ph:check"></span></span><span>' + m + '</span><span class="count">' + marcaCount(m) + '</span></label>';
+      }).join('');
+
+      var combChecks = combustibles.map(function (c) {
+        return '<label class="check"><input type="checkbox" data-comb="' + c + '"><span class="box"><span class="iconify" data-icon="ph:check"></span></span><span>' + c + '</span><span class="count">' + combCount(c) + '</span></label>';
+      }).join('');
+
+      var transChecks = transmisiones.map(function (t) {
+        return '<label class="check"><input type="checkbox" data-trans="' + t + '"><span class="box"><span class="iconify" data-icon="ph:check"></span></span><span>' + t + '</span><span class="count">' + transCount(t) + '</span></label>';
+      }).join('');
+
+      return '' +
+        '<div class="filter-group"><div class="filter-label">Carrocería <span class="iconify" data-icon="ph:caret-down"></span></div><div class="filter-body">' + catChecks + '</div></div>' +
+        '<div class="filter-group"><div class="filter-label">Marca <span class="iconify" data-icon="ph:caret-down"></span></div><div class="filter-body">' + marcaChecks + '</div></div>' +
+        '<div class="filter-group"><div class="filter-label">Combustible <span class="iconify" data-icon="ph:caret-down"></span></div><div class="filter-body">' + combChecks + '</div></div>' +
+        '<div class="filter-group"><div class="filter-label">Transmisión <span class="iconify" data-icon="ph:caret-down"></span></div><div class="filter-body">' + transChecks + '</div></div>' +
+        '<div class="filter-group"><div class="filter-label">Precio máx. <span class="iconify" data-icon="ph:caret-down"></span></div><div class="filter-body"><div class="range-wrap"><div class="range-values"><span>Hasta</span><b id="priceVal">' + money(priceCeil) + '</b></div><div class="range-track"><div class="range-fill" id="priceFill" style="width:100%"></div><input type="range" id="priceRange" min="' + priceFloor + '" max="' + priceCeil + '" step="500000" value="' + priceCeil + '"></div></div></div>' +
+        '<div class="filter-group"><div class="filter-label">Km máx. <span class="iconify" data-icon="ph:caret-down"></span></div><div class="filter-body"><div class="range-wrap"><div class="range-values"><span>Hasta</span><b id="kmVal">' + num.format(200000) + ' km</b></div><div class="range-track"><div class="range-fill" id="kmFill" style="width:100%"></div><input type="range" id="kmRange" min="0" max="200000" step="5000" value="200000"></div></div></div>' +
+        '<div class="filter-group"><div class="filter-label">Año mín. <span class="iconify" data-icon="ph:caret-down"></span></div><div class="filter-body"><div class="range-wrap"><div class="range-values"><span>Desde</span><b id="yearVal">' + yearFloor + '</b></div><div class="range-track"><div class="range-fill" id="yearFill" style="width:100%"></div><input type="range" id="yearRange" min="' + yearFloor + '" max="' + yearCeil + '" step="1" value="' + yearFloor + '"></div></div></div>';
+    }
+
+    // ===== Filtrado =====
+    function matches(v) {
+      if (state.cats.length && state.cats.indexOf(v.cat) === -1) return false;
+      if (state.marcas.length && state.marcas.indexOf(v.marca) === -1) return false;
+      if (state.combustibles.length && state.combustibles.indexOf(v.combustible) === -1) return false;
+      if (state.transmisiones.length) {
+        var vt = v.transmision.indexOf('Autom') !== -1 ? 'Automática' : (v.transmision.indexOf('CVT') !== -1 ? 'CVT' : 'Manual');
+        if (state.transmisiones.indexOf(vt) === -1) return false;
+      }
+      if (v.precio > state.priceMax) return false;
+      if (v.km > state.kmMax) return false;
+      if (v.anio < state.yearMin) return false;
+      if (state.q) {
+        var hay = (v.marca + ' ' + v.modelo + ' ' + v.anio + ' ' + CAT_LABEL[v.cat] + ' ' + v.combustible).toLowerCase();
+        if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+      }
+      return true;
+    }
+
+    function sorted(list) {
+      var arr = list.slice();
+      switch (state.sort) {
+        case 'price-asc': arr.sort(function (a, b) { return a.precio - b.precio; }); break;
+        case 'price-desc': arr.sort(function (a, b) { return b.precio - a.precio; }); break;
+        case 'year-desc': arr.sort(function (a, b) { return b.anio - a.anio; }); break;
+        case 'km-asc': arr.sort(function (a, b) { return a.km - b.km; }); break;
+        default: arr.sort(function (a, b) { return order[a.id] - order[b.id]; });
+      }
+      return arr;
+    }
+
+    // ===== Render =====
+    var grid = $('#grid');
+
+    function cardHTML(v, i) {
+      var tagLabel = v.tag === 'ultimo' ? 'Última unidad' : (v.tag === 'destacado' ? 'Destacado' : 'Seminuevo');
+      return '' +
+        '<article class="card" data-id="' + v.id + '" style="--i:' + Math.min(i, 8) + '">' +
+          '<div class="card-media">' +
+            '<img src="' + v.gallery[0] + '" alt="' + v.marca + ' ' + v.modelo + ' ' + v.anio + '" loading="lazy">' +
+            '<span class="card-tag ' + v.tag + '">' + tagLabel + '</span>' +
+            '<span class="card-gallery-badge"><span class="iconify" data-icon="ph:images"></span> ' + v.gallery.length + ' fotos</span>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-meta">' +
+              '<span class="card-cat">' + CAT_LABEL[v.cat] + ' · ' + v.anio + '</span>' +
+              '<span class="state ' + (v.estado === 'disponible' ? 'disp' : 'res') + '">' + (v.estado === 'disponible' ? 'Disponible' : 'Reservado') + '</span>' +
+            '</div>' +
+            '<h3>' + v.marca + ' ' + v.modelo + '</h3>' +
+            '<p class="card-sub">' + v.motor + ' · ' + num.format(v.km) + ' km · ' + v.transmision + '</p>' +
+            '<div class="card-specs">' +
+              '<span><span class="iconify" data-icon="ph:gauge"></span>' + v.potencia + '</span>' +
+              '<span><span class="iconify" data-icon="ph:gas-pump"></span>' + v.combustible + '</span>' +
+              '<span><span class="iconify" data-icon="ph:road-horizon"></span>' + v.rendimiento + '</span>' +
+            '</div>' +
+            '<div class="card-foot">' +
+              '<span class="price"><span class="cur">CLP</span>' + money(v.precio) + '</span>' +
+              '<button class="card-detail-btn" data-detail="' + v.id + '">Ver detalle <span class="iconify" data-icon="ph:arrow-right"></span></button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    function render() {
+      var list = sorted(VEHICLES.filter(matches));
+      $('#resultCount').innerHTML = list.length + ' unidad' + (list.length !== 1 ? 'es' : '') + ' encontrada' + (list.length !== 1 ? 's' : '');
+      $('#metaCount').textContent = VEHICLES.filter(function (v) { return v.estado === 'disponible'; }).length;
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty"><span class="iconify" data-icon="ph:car-profile"></span><b>Sin resultados</b><p>Ajusta los filtros o escríbenos y lo buscamos para ti.</p></div>';
+        return;
+      }
+      grid.innerHTML = list.map(cardHTML).join('');
+    }
+
+    // ===== Modal con galería =====
+    var modal = $('#modal'), modalContent = $('#modalContent');
+    var galleryIndex = 0, currentGallery = [];
+
+    function openDetail(id) {
+      var v = VEHICLES.filter(function (x) { return x.id === id; })[0];
+      if (!v) return;
+      currentGallery = v.gallery;
+      galleryIndex = 0;
+
+      var specs = [
+        ['Año', v.anio], ['Motor', v.motor], ['Potencia', v.potencia],
+        ['Transmisión', v.transmision], ['Tracción', v.traccion], ['Combustible', v.combustible],
+        ['Rendimiento', v.rendimiento], ['Kilometraje', num.format(v.km) + ' km'], ['Color', v.color],
+        ['Puertas', v.puertas], ['Asientos', v.asientos]
+      ].map(function (s) { return '<div class="spec"><div class="k">' + s[0] + '</div><div class="v">' + s[1] + '</div></div>'; }).join('');
+
+      var features = v.features.map(function (f) {
+        return '<li><span class="iconify" data-icon="ph:check-circle"></span>' + f + '</li>';
+      }).join('');
+
+      var thumbs = v.gallery.map(function (src, i) {
+        return '<button class="gallery-thumb' + (i === 0 ? ' active' : '') + '" data-thumb="' + i + '"><img src="' + src + '" alt="Foto ' + (i + 1) + '"></button>';
+      }).join('');
+
+      var mainImgs = v.gallery.map(function (src, i) {
+        return '<img src="' + src + '" alt="' + v.marca + ' ' + v.modelo + ' — foto ' + (i + 1) + '"' + (i === 0 ? ' class="show"' : '') + '>';
+      }).join('');
+
+      modalContent.innerHTML = '' +
+        '<div class="gallery">' +
+          '<div class="gallery-main" id="galleryMain">' + mainImgs + '</div>' +
+          '<button class="gallery-nav gallery-prev" id="galleryPrev" aria-label="Foto anterior"><span class="iconify" data-icon="ph:caret-left"></span></button>' +
+          '<button class="gallery-nav gallery-next" id="galleryNext" aria-label="Foto siguiente"><span class="iconify" data-icon="ph:caret-right"></span></button>' +
+          '<span class="gallery-counter" id="galleryCounter">1 / ' + v.gallery.length + '</span>' +
+          '<div class="gallery-thumbs" id="galleryThumbs">' + thumbs + '</div>' +
+        '</div>' +
+        '<div class="modal-content">' +
+          '<div class="modal-top">' +
+            '<div><h2>' + v.marca + ' ' + v.modelo + '</h2><p class="sub">' + v.anio + ' · ' + num.format(v.km) + ' km · ' + CAT_LABEL[v.cat] + '</p></div>' +
+            '<div class="modal-price"><div class="cur">Precio</div><div class="amount">' + money(v.precio) + '</div></div>' +
+          '</div>' +
+          '<div class="modal-tags">' +
+            '<span class="tag ' + (v.estado === 'disponible' ? 'state-d' : '') + '">' + (v.estado === 'disponible' ? 'Disponible' : 'Reservado') + '</span>' +
+            '<span class="tag">' + v.combustible + '</span>' +
+            '<span class="tag">' + v.transmision + '</span>' +
+            '<span class="tag">' + v.traccion + '</span>' +
+          '</div>' +
+          '<div class="spec-grid">' + specs + '</div>' +
+          '<div class="modal-section"><h3>Equipamiento</h3><ul class="feature-list">' + features + '</ul></div>' +
+          '<div class="modal-note"><span class="iconify" data-icon="ph:seal-check"></span><span>Revisión 120 puntos completada · historial verificado · garantía de motor y transmisión por 3 meses incluida · transferencia y cambio de propietario a cargo de la automotora.</span></div>' +
+          '<div class="modal-foot">' +
+            '<div class="contact-info">¿Interesado? Escríbenos por <b>WhatsApp</b> y te respondemos en minutos.</div>' +
+            '<button class="btn btn-primary" data-consult="' + v.id + '"><span class="iconify" data-icon="ph:whatsapp-logo"></span> Consultar este auto</button>' +
+          '</div>' +
+        '</div>';
+
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      // Galería
+      $('#galleryPrev').addEventListener('click', function () { navGallery(-1); });
+      $('#galleryNext').addEventListener('click', function () { navGallery(1); });
+      $$('#galleryThumbs .gallery-thumb').forEach(function (t) {
+        t.addEventListener('click', function () { showGallery(parseInt(t.getAttribute('data-thumb'), 10)); });
+      });
+    }
+
+    function showGallery(i) {
+      galleryIndex = (i + currentGallery.length) % currentGallery.length;
+      $$('#galleryMain img').forEach(function (img, idx) { img.classList.toggle('show', idx === galleryIndex); });
+      $$('#galleryThumbs .gallery-thumb').forEach(function (t, idx) { t.classList.toggle('active', idx === galleryIndex); });
+      $('#galleryCounter').textContent = (galleryIndex + 1) + ' / ' + currentGallery.length;
+    }
+    function navGallery(dir) { showGallery(galleryIndex + dir); }
+
+    function closeModal() { modal.classList.remove('open'); document.body.style.overflow = ''; }
+
+    // ===== WhatsApp =====
+    function waLink(text) {
+      var base = CONFIG.whatsapp ? 'https://wa.me/' + CONFIG.whatsapp : 'https://wa.me/';
+      return base + '?text=' + encodeURIComponent(text);
+    }
+    function consult(id) {
+      var v = VEHICLES.filter(function (x) { return x.id === id; })[0];
+      if (!v) return;
+      window.open(waLink('Hola Modelo Automotriz, me interesa el ' + v.marca + ' ' + v.modelo + ' ' + v.anio + ' (' + money(v.precio) + '). ¿Sigue disponible?'), '_blank', 'noopener');
+    }
+
+    // ===== Sidebar: colapsar grupos =====
+    function bindFilterGroups(container) {
+      $$('.filter-label', container).forEach(function (label) {
+        label.addEventListener('click', function () { label.parentElement.classList.toggle('collapsed'); });
+      });
+    }
+
+    // ===== Filtros: checkboxes =====
+    function bindChecks(container) {
+      $$('input[data-cat]', container).forEach(function (c) {
+        c.addEventListener('change', function () {
+          state.cats = checkedVals(container, 'data-cat');
+          render();
+        });
+      });
+      $$('input[data-marca]', container).forEach(function (c) {
+        c.addEventListener('change', function () {
+          state.marcas = checkedVals(container, 'data-marca');
+          render();
+        });
+      });
+      $$('input[data-comb]', container).forEach(function (c) {
+        c.addEventListener('change', function () {
+          state.combustibles = checkedVals(container, 'data-comb');
+          render();
+        });
+      });
+      $$('input[data-trans]', container).forEach(function (c) {
+        c.addEventListener('change', function () {
+          state.transmisiones = checkedVals(container, 'data-trans');
+          render();
+        });
+      });
+    }
+
+    function checkedVals(container, attr) {
+      return $$('input[' + attr + ']:checked', container).map(function (c) { return c.getAttribute(attr); });
+    }
+
+    // ===== Range sliders =====
+    function bindRanges(container) {
+      var pr = $('#priceRange', container), pf = $('#priceFill', container), pv = $('#priceVal', container);
+      if (pr) {
+        pr.addEventListener('input', function () {
+          var pct = ((pr.value - pr.min) / (pr.max - pr.min)) * 100;
+          pf.style.transform = 'scaleX(' + (pct / 100) + ')';
+          pf.style.transformOrigin = 'left';
+          pv.textContent = money(parseInt(pr.value, 10));
+          state.priceMax = parseInt(pr.value, 10);
+          render();
+        });
+      }
+      var kr = $('#kmRange', container), kf = $('#kmFill', container), kv = $('#kmVal', container);
+      if (kr) {
+        kr.addEventListener('input', function () {
+          var pct = ((kr.value - kr.min) / (kr.max - kr.min)) * 100;
+          kf.style.transform = 'scaleX(' + (pct / 100) + ')';
+          kf.style.transformOrigin = 'left';
+          kv.textContent = num.format(parseInt(kr.value, 10)) + ' km';
+          state.kmMax = parseInt(kr.value, 10);
+          render();
+        });
+      }
+      var yr = $('#yearRange', container), yf = $('#yearFill', container), yv = $('#yearVal', container);
+      if (yr) {
+        yr.addEventListener('input', function () {
+          var pct = ((yr.value - yr.min) / (yr.max - yr.min)) * 100;
+          yf.style.transform = 'scaleX(' + (pct / 100) + ')';
+          yf.style.transformOrigin = 'left';
+          yv.textContent = yr.value;
+          state.yearMin = parseInt(yr.value, 10);
+          render();
+        });
+      }
+    }
+
+    // ===== Limpiar filtros =====
+    function clearFilters() {
+      state = { cats:[], marcas:[], combustibles:[], transmisiones:[], priceMin:0, priceMax:Infinity, kmMax:Infinity, yearMin:0, q:'', sort:'relevance' };
+      var containers = [$('#filterContent'), $('#filterContentMobile')];
+      containers.forEach(function (c) {
+        if (!c) return;
+        $$('input[type="checkbox"]', c).forEach(function (cb) { cb.checked = false; });
+        var pr = $('#priceRange', c); if (pr) { pr.value = pr.max; }
+        var kr = $('#kmRange', c); if (kr) { kr.value = kr.max; }
+        var yr = $('#yearRange', c); if (yr) { yr.value = yr.min; }
+      });
+      $('#search').value = '';
+      $('#sort').value = 'relevance';
+      rebuildFilters();
+      render();
+      toast('Filtros limpiados');
+    }
+
+    function rebuildFilters() {
+      var html = filterHTML();
+      var desktop = $('#filterContent'), mobile = $('#filterContentMobile');
+      desktop.innerHTML = html;
+      mobile.innerHTML = filterHTML();
+      bindFilterGroups(desktop); bindFilterGroups(mobile);
+      bindChecks(desktop); bindChecks(mobile);
+      bindRanges(desktop); bindRanges(mobile);
+    }
+
+    // ===== Mobile sidebar drawer =====
+    var overlay = $('#sidebarOverlay'), drawer = $('#sidebarDrawer');
+    function openDrawer() { overlay.classList.add('open'); drawer.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeDrawer() { overlay.classList.remove('open'); drawer.classList.remove('open'); document.body.style.overflow = ''; }
+    $('#mobileFilterBtn').addEventListener('click', openDrawer);
+    $('#sidebarClose').addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+
+    // ===== Mobile nav =====
+    var mobileNav = $('#mobileNav');
+    function openNav() { mobileNav.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeNav() { mobileNav.classList.remove('open'); document.body.style.overflow = ''; }
+    $('#navToggle').addEventListener('click', openNav);
+    $('#navClose').addEventListener('click', closeNav);
+    $$('.mobile-nav a').forEach(function (a) { a.addEventListener('click', closeNav); });
+
+    // ===== Eventos globales =====
+    $('#clearBtn').addEventListener('click', clearFilters);
+
+    var searchTimer;
+    $('#search').addEventListener('input', function (e) {
+      clearTimeout(searchTimer);
+      var val = e.target.value;
+      searchTimer = setTimeout(function () { state.q = val; render(); }, 160);
+    });
+
+    $('#sort').addEventListener('change', function (e) { state.sort = e.target.value; render(); });
+
+    grid.addEventListener('click', function (e) {
+      var det = e.target.closest('[data-detail]');
+      if (det) { openDetail(det.getAttribute('data-detail')); return; }
+      var card = e.target.closest('.card');
+      if (card && !e.target.closest('.card-detail-btn')) { openDetail(card.getAttribute('data-id')); }
+    });
+
+    modal.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) { closeModal(); return; }
+      var c = e.target.closest('[data-consult]');
+      if (c) { consult(c.getAttribute('data-consult')); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeModal(); closeDrawer(); closeNav(); }
+      if (modal.classList.contains('open')) {
+        if (e.key === 'ArrowLeft') navGallery(-1);
+        if (e.key === 'ArrowRight') navGallery(1);
+      }
+    });
+
+    // Nav scroll
+    var nav = $('#nav');
+    window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 40); }, { passive: true });
+
+    // ===== Init =====
+    rebuildFilters();
+    render();
+  })();
+  </script>
+</body>
+</html>
